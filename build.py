@@ -72,7 +72,7 @@ def body(tools):
     prompts = {l: (HERE / f"agent/prompt.{l}.md").read_text().strip().replace("${HUMAN_HANDOFF}", human[mode][l]) for l in LANGS}
 
     def tts(l):
-        return {"provider": "sarvam", "provider_config": {"model": "bulbul:v4-flash", "language": f"{l}-IN", **spec["voice"][l]}}
+        return {"provider": "sarvam", "provider_config": {"model": "bulbul:v3", "language": f"{l}-IN", **spec["voice"][l]}}
 
     tools_config = {
         "input": {"provider": "default", "format": "wav"},
@@ -80,7 +80,7 @@ def body(tools):
         "llm_agent": {"agent_type": "simple_llm_agent", "agent_flow_type": "streaming",
                       "llm_config": {"agent_flow_type": "streaming", **spec["llm"]}},
         "transcriber": {"provider": "sarvam", "model": "saaras:v4", "language": "en", "stream": True,
-                        "encoding": "linear16", "sampling_rate": 16000, "endpointing": 500},
+                        "encoding": "linear16", "sampling_rate": 16000, "endpointing": 700},
         "synthesizer": {**tts("en"), "stream": True, "buffer_size": 200, "audio_format": "wav"},
         "api_tools": {
             "tools": [{k: t[k] for k in ("name", "key", "description", "parameters", "pre_call_message")} for t in tools],
@@ -91,12 +91,13 @@ def body(tools):
                               "welcome_message": spec["welcome"][l], "handoff_message": spec["handoff"][l]} for l in LANGS}},
     }
     # Bolna's default ends every call at 90 seconds, too short for a claim.
-    task_config = {"call_terminate": 600, "hangup_after_silence": 25, "number_of_words_for_interruption": 2,
-                   "incremental_delay": 600,  # default 400; more room for callers reading out numbers
-                   "check_if_user_online": True, "trigger_user_online_message_after": 10,
+    task_config = {"call_terminate": 600, "hangup_after_silence": 35, "number_of_words_for_interruption": 2,
+                   "incremental_delay": 1200,  # default 400; more room for callers reading out numbers
+                   "check_if_user_online": True, "trigger_user_online_message_after": 15,
                    "check_user_online_message": {"en": "No rush. Are you still there?", "hi": "कोई जल्दी नहीं है। क्या आप लाइन पर हैं?"}}
-    task_config["hangup_after_LLMCall"] = mode == "hangup"
-    task_config["call_cancellation_prompt"] = human["hangup"]["end_call_when"] if mode == "hangup" else None
+    task_config["hangup_after_LLMCall"] = True
+    task_config["call_cancellation_prompt"] = (human["hangup"]["end_call_when"] if mode == "hangup" else
+                                               "Never end the call to hand off; use transfer_call. End it only for this:\n" + human["hangup"]["end_call_when"].split("\n\n")[2])
     return {"agent_config": {"agent_name": spec["name"], "agent_type": "other", "agent_welcome_message": spec["welcome"]["en"],
                              "tasks": [{"task_type": "conversation",
                                         "toolchain": {"execution": "parallel", "pipelines": [["transcriber", "llm", "synthesizer"]]},

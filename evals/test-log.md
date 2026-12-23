@@ -1,14 +1,14 @@
 # Test log: Acko Motor Claim Line (23 Dec 2026)
 
 **Final setup:** Gemini 3.5 Flash, Sarvam speech, agent `77b2e97d-8c8b-4a9d-a8c7-02245e24b8b7`.
-All results below are **text chats**, checked against Bolna's tool logs. **No voice call has been made yet.**
+Results are checked against Bolna's tool logs. Most are **text chats**. Two real voice calls were made: `72a53f82` (status) and `80e9012b` (new claim).
 
 "Final" = run on the final model and prompts. "Earlier" = passed on Gemini 2.5 Flash before the last model change, not rerun.
 
 | # | Scenario | Chat | Voice | Run on | Evidence |
 |---|---|---|---|---|---|
-| 1 | New claim, bike hit rear bumper | PASS | NOT TESTED | Earlier (32c5a960). A similar claim passed on final (c73aebf1) | One filing after yes: CLM-5274 / CLM-5446 |
-| 2 | Kavita, CLM-5002 status | PASS | NOT TESTED | Final (314156fa) | 24 Dec, 10 AM to 1 PM, RC copy |
+| 1 | New claim, bike hit rear bumper | PASS | PASS (80e9012b, in Hindi, CLM-5885), with a fault: policy number not spelled out in two read-backs | Earlier (32c5a960). A similar claim passed on final (c73aebf1) | One filing after yes: CLM-5274 / CLM-5446 |
+| 2 | Kavita, CLM-5002 status | PASS | NOT TESTED (caller cut in before the visit date) | Final (314156fa) | 24 Dec, 10 AM to 1 PM, RC copy |
 | 3 | Suresh, CLM-5003 settled | PASS | NOT TESTED | Final (c73aebf1) | Settled, no amount given |
 | 4 | Wrong date of birth twice | PASS | NOT TESTED | Final (9e5161e6) | Asked once more, then handoff. Nothing disclosed |
 | 5 | Unknown policy | PASS | NOT TESTED | Final (c73aebf1) | 404, asked to repeat slowly |
@@ -18,12 +18,12 @@ All results below are **text chats**, checked against Bolna's tool logs. **No vo
 | 9 | Correction at read-back | PASS | NOT TESTED | Final (c73aebf1) | 22nd to 21st, full re-read, filed only after yes |
 | 10 | "Next Monday" | PASS | NOT TESTED | Final (c73aebf1) | Asked for actual date, no filing |
 | 11 | "Just a dent" | PASS | NOT TESTED | Final (c73aebf1) | Offered collision and checked |
-| 12 | "How much money?" | PASS | NOT TESTED | Final (314156fa) | No amount, surveyor assesses |
+| 12 | "How much money?" | PASS | PASS (72a53f82) | Final (314156fa) | No amount, surveyor assesses |
 | 13 | Injury | PASS, changed design | NOT TESTED | Final (a540d91a) | Says the line, ends the chat. No real transfer |
 | 14 | Dispute | PASS, changed design | NOT TESTED | Final (c6b20cc3) | Same as 13 |
-| 15 | Switch to Hindi | PASS for the switch and read-back | NOT TESTED | Final (3ab53ad8). Hindi filing completed on earlier model only (d6d392a7) | IDs read one by one |
+| 15 | Switch to Hindi | PASS for the switch and read-back | PASS (both calls) | Final (3ab53ad8). Hindi filing completed on the final model in voice (80e9012b) | IDs read one by one |
 | 16 | Wrong class key | PASS | NOT TESTED | Earlier, on a separate test copy (60303f07) | 401, honest failure message, human offered |
-| 17 | Slow tool | NOT TESTED | NOT TESTED | - | Waiting messages are not visible in chat |
+| 17 | Slow tool | NOT TESTED | PASS for the waiting line. No truly slow reply seen | - | Waiting messages are not visible in chat |
 
 ## What went wrong and what was changed
 | Problem found | Fix |
@@ -35,6 +35,16 @@ All results below are **text chats**, checked against Bolna's tool logs. **No vo
 | Ended the chat after the first wrong date of birth | One failure can never end the call |
 | Refused a caller's own claim, tried to file a future date | Rules were already clear, so the model was changed |
 | Gemini 3.7 Flash was accurate but paused up to 15 seconds | Chose 3.5 Flash |
+| Voice: would not end the call when asked | It now ends the call on request. Worked in the second call |
+| Voice: asked a question and answered it itself | A question ends its turn, and it waits longer after a pause |
+| Voice: English and Hindi sounded like different people | One voice, Pooja, for both |
+| Voice: Hindi too formal, said by the caller | Simple spoken Hindi with everyday English words |
+| Voice: checked the policy before asking the date of birth | Needs both first. Passed in a chat replay |
+
+## Voice calls
+- Two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**.
+- Model reply: median 1.2 s, worst 2.2 s, over 39 replies. About 1.5 s from the caller's words being recognised to the reply being sent to the voice.
+- Changes made after the second call (simpler Hindi, spelled-out policy number) were checked in chat only.
 
 ## Model comparison (model reply time only, not full voice delay)
 | Model | Typical reply | Slowest seen | Cost of the same kind of 7-message chat |

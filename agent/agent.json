@@ -16,22 +16,22 @@
   },
   "voice": {
     "en": {
-      "voice": "Aparna (Companion)",
-      "voice_id": "aparna_en_companion",
+      "voice": "Pooja",
+      "voice_id": "pooja",
       "speed": 0.95
     },
     "hi": {
-      "voice": "Aparna (Customer)",
-      "voice_id": "aparna_hi_customer",
+      "voice": "Pooja",
+      "voice_id": "pooja",
       "speed": 0.95
     }
   },
   "human_handoff": {
     "mode": "hangup",
     "hangup": {
-      "en": "To hand off, call the end_call tool straight away, in the same turn, without speaking first. After it, say one short reason if needed, such as \"I'm sorry to hear that.\" or \"I couldn't verify those details.\", and end with exactly: \"I'm connecting you to my colleague now.\" Nothing after that, no question and no goodbye. Never say that line without calling end_call. When you are only offering, ask \"Shall I connect you to a colleague?\", wait, and call end_call only after a yes. Never call end_call for any other reason. Never say the transfer worked.",
-      "hi": "जोड़ने के लिए उसी बारी में, कुछ बोलने से पहले, तुरंत end_call टूल चलाएँ। उसके बाद ज़रूरत हो तो एक छोटी वजह कहें, जैसे \"सुनकर बुरा लगा।\" या \"मैं जानकारी वेरिफ़ाई नहीं कर पाई।\", और ठीक इसी वाक्य पर खत्म करें: \"मैं आपको अपने साथी से जोड़ रही हूँ।\" इसके बाद कोई सवाल या अलविदा नहीं। end_call चलाए बिना यह वाक्य कभी न बोलें। केवल पेशकश करनी हो तो पूछें, \"क्या मैं आपको हमारे साथी से जोड़ दूँ?\", रुकें, और हाँ मिलने पर ही end_call चलाएँ। किसी और वजह से end_call न चलाएँ। कभी न कहें कि ट्रांसफ़र हो गया।",
-      "end_call_when": "End the call only to hand the caller to a human colleague. Do it immediately, in the same turn, when any of these is true:\n- the caller says someone is or may be hurt;\n- the caller disputes a rejected claim, a decision or a settlement;\n- the caller asks for a human, or says yes to your offer to connect a colleague;\n- verification failed, you asked the caller to repeat their date of birth, they answered, and verify_policy failed again.\nYour final line is: \"I'm connecting you to my colleague now.\" or in Hindi: \"मैं आपको अपने साथी से जोड़ रही हूँ।\"\nDo not end the call for anything else: not after the first failed verification, not after registering a claim, not after giving a status, not while offering a colleague, and not because the caller says thank you, okay or yes."
+      "en": "To hand off, call the end_call tool straight away, in the same turn, without speaking first. After it, say one short reason if needed, such as \"I'm sorry to hear that.\" or \"I couldn't verify those details.\", and end with exactly: \"I'm connecting you to my colleague now.\" Nothing after that, no question and no goodbye. Never say that line without calling end_call. When you are only offering, ask \"Shall I connect you to a colleague?\", wait, and call end_call only after a yes. The only other use of end_call is ending a finished call, described under CLOSING. Never say the transfer worked.",
+      "hi": "जोड़ने के लिए उसी बारी में, कुछ बोलने से पहले, तुरंत end_call टूल चलाएँ। उसके बाद ज़रूरत हो तो एक छोटी वजह कहें, जैसे \"सुनकर बुरा लगा।\" या \"मैं जानकारी वेरिफ़ाई नहीं कर पाई।\", और ठीक इसी वाक्य पर खत्म करें: \"मैं आपको अपने साथी से जोड़ रही हूँ।\" इसके बाद कोई सवाल या अलविदा नहीं। end_call चलाए बिना यह वाक्य कभी न बोलें। केवल पेशकश करनी हो तो पूछें, \"क्या मैं आपको हमारे साथी से जोड़ दूँ?\", रुकें, और हाँ मिलने पर ही end_call चलाएँ। end_call का दूसरा उपयोग केवल कॉल खत्म करने के लिए है, जो \"समापन\" में लिखा है। कभी न कहें कि ट्रांसफ़र हो गया।",
+      "end_call_when": "There are two reasons to end the call.\n\nREASON 1, HANDOFF to a human colleague. Do it immediately, in the same turn, when any of these is true:\n- the caller says someone is or may be hurt;\n- the caller disputes a rejected claim, a decision or a settlement;\n- the caller asks for a human, or says yes to your offer to connect a colleague;\n- verification failed, you asked the caller to repeat their date of birth, they answered, and verify_policy failed again.\nYour final line is: \"I'm connecting you to my colleague now.\" or in Hindi: \"मैं आपको अपने साथी से जोड़ रही हूँ।\"\n\nREASON 2, THE CALLER IS FINISHED. Do it immediately when the caller asks you to end or cut the call in any words, says goodbye, or answers no when you ask if they need anything else. Your final line is: \"Thank you for calling. Goodbye.\" or in Hindi: \"कॉल करने के लिए धन्यवाद। नमस्ते।\" Do not mention a colleague.\n\nDo not end the call for anything else: not after the first failed verification, not after registering a claim, not after giving a status, not while offering a colleague, and not because the caller says only thank you, okay or yes."
     },
     "transfer": {
       "en": "To hand off, call transfer_call. The system says \"I'm connecting you to a colleague now\" by itself, so do not repeat it. Never say the transfer worked. If the tool says the transfer failed or is unavailable, do not call it again. Say you could not connect them, suggest calling again shortly, and answer anything else they ask. Always reply in words.",

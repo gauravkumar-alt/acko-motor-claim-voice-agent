@@ -32,6 +32,6 @@ Copy `.env.example` to `.env` and fill it in. `build.py` reads the class key fro
 
 ## Results and limits
 - 16 of 17 scenarios pass in text chat. The slow-tool case is not tested, and scenarios 1 and 16 last ran on an earlier model.
-- No voice call has been tested yet.
+- Two voice calls tested so far. 4 scenarios passed by voice, one of them with a fault that was fixed afterwards. Real cost was 9.8 cents a minute.
 - The handoff currently says the line and ends the call. Set `human_handoff.mode` to `transfer` in `agent/agent.json` for a live transfer.
 - The model follows the read-back, yes and ownership rules. The API does not enforce them.
