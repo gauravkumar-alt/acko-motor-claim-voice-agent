@@ -84,7 +84,7 @@
         },
         "readback_already_spoken": {
           "type": "string",
-          "description": "Copy the read-back from YOUR OWN PREVIOUS reply, the one that listed the policy number, date, damage type and description together and asked 'Is everything correct?'. If your previous reply was not that read-back, do not call this tool. Speak the read-back now and wait."
+          "description": "Copy, word for word, YOUR OWN LAST message in the conversation. It must contain the date, damage type, what happened and the policy number, and must end with 'Is that all correct?' or 'क्या सब सही है?'. If the caller cut in and your last message stops before that question, they did not hear it: do NOT call this tool and never fill in the missing words. Speak the full read-back again and wait."
         },
         "caller_confirmation": {
           "type": "string",

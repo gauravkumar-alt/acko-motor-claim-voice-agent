@@ -6,7 +6,7 @@
     "max_tokens": 800,
     "temperature": 0.2
   },
-  "welcome": "Hello, thank you for calling the Acko motor claim line. I'm an AI assistant. I can register a new claim or check an existing one. How can I help you today?",
+  "welcome": "Hi, this is Acko's AI assistant for motor claims. How can I help you?",
   "voice": {
     "voice": "Pooja",
     "voice_id": "pooja",

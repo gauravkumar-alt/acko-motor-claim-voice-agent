@@ -86,7 +86,7 @@ def body(tools):
         "multilingual_config": None,
     }
     # Bolna's default ends every call at 90 seconds, too short for a claim.
-    task_config = {"call_terminate": 600, "hangup_after_silence": 35, "number_of_words_for_interruption": 2,
+    task_config = {"call_terminate": 600, "hangup_after_silence": 35, "number_of_words_for_interruption": 1,
                    "incremental_delay": 1200,  # default 400; more room for callers reading out numbers
                    "check_if_user_online": True, "trigger_user_online_message_after": 15,
                    "check_user_online_message": "Hello, are you there?"}

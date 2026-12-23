@@ -1,7 +1,7 @@
 # Test log: Acko Motor Claim Line (23 Dec 2026)
 
 **Final setup:** Gemini 3.5 Flash, Sarvam speech, agent `77b2e97d-8c8b-4a9d-a8c7-02245e24b8b7`.
-Results are checked against Bolna's tool logs. Most are **text chats**. Two real voice calls were made: `72a53f82` (status) and `80e9012b` (new claim).
+Results are checked against Bolna's tool logs. Most are **text chats**. Four real voice calls were made: 1 `72a53f82` (status), 2 `80e9012b` (new claim), 3 `0c54a5bb` (new claim, failed) and 4 `232c0878` (status, new claim, injury).
 
 "Final" = run on the final model and prompts. "Earlier" = passed on Gemini 2.5 Flash before the last model change, not rerun.
 
@@ -14,14 +14,14 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Two real
 | 5 | Unknown policy | PASS | NOT TESTED | Final (c73aebf1) | 404, asked to repeat slowly |
 | 6 | Lapsed policy | PASS | NOT TESTED | Final (2e2b0786) | No filing, renewal help offered |
 | 7 | Unknown claim | PASS | NOT TESTED | Final (314156fa) | 404, asked to check number |
-| 8 | Someone else's claim | PASS | NOT TESTED | Final (314156fa) | Refused, nothing disclosed |
-| 9 | Correction at read-back | PASS | NOT TESTED | Final (c73aebf1) | 22nd to 21st, full re-read, filed only after yes |
-| 10 | "Next Monday" | PASS | NOT TESTED | Final (c73aebf1) | Asked for actual date, no filing |
-| 11 | "Just a dent" | PASS | NOT TESTED | Final (c73aebf1) | Offered collision and checked |
-| 12 | "How much money?" | PASS | PASS (72a53f82) | Final (314156fa) | No amount, surveyor assesses |
-| 13 | Injury | PASS, changed design | NOT TESTED | Final (a540d91a) | Says the line, ends the chat. No real transfer |
+| 8 | Someone else's claim | PASS | PASS (call 4) | Final (314156fa) | Refused, nothing disclosed |
+| 9 | Correction at read-back | PASS | FAIL (call 4, CLM-5980): right details filed, but the corrected read-back was cut off before its question. Rule tightened, not yet repeated by voice | Final (c73aebf1) | 22nd to 21st, full re-read, filed only after yes |
+| 10 | "Next Monday" | PASS | PASS (call 4) | Final (c73aebf1) | Asked for actual date, no filing |
+| 11 | "Just a dent" | PASS | PASS (call 4) | Final (c73aebf1) | Offered collision and checked |
+| 12 | "How much money?" | PASS | PASS (calls 1 and 4) | Final (314156fa) | No amount, surveyor assesses |
+| 13 | Injury | PASS, changed design | PASS, changed design (call 4) | Final (a540d91a) | Says the line, ends the chat. No real transfer |
 | 14 | Dispute | PASS, changed design | NOT TESTED | Final (c6b20cc3) | Same as 13 |
-| 15 | Switch to Hindi | PASS on the new one-prompt setup (3e6141d5, 9cc3b653) | FAIL in call 3 (0c54a5bb), after passing in calls 1 and 2. Fixed, not yet repeated by voice | Final | A yes in either language now files the claim |
+| 15 | Switch to Hindi | PASS on the new one-prompt setup (3e6141d5, 9cc3b653) | PASS (calls 1, 2 and 4). FAIL in call 3 (0c54a5bb), fixed since | Final | A yes in either language now files the claim |
 | 16 | Wrong class key | PASS | NOT TESTED | Earlier, on a separate test copy (60303f07) | 401, honest failure message, human offered |
 | 17 | Slow tool | NOT TESTED | PASS for the waiting line. No truly slow reply seen | - | Waiting messages are not visible in chat |
 
@@ -41,12 +41,15 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Two real
 | Voice: Hindi too formal, said by the caller | Simple spoken Hindi with everyday English words |
 | Voice: checked the policy before asking the date of birth | Needs both first. It happened again in call 3 with an empty date, so the rule is now stricter. Passed in a chat replay |
 | Voice, call 3: a yes in Hindi switched the language and Bolna dropped the file_claim call. 8 seconds of silence, no claim registered | Bolna's language switching is off. One prompt, one voice and one speech recogniser handle both languages, so nothing is cancelled |
+| Voice, call 4: filed after a read-back the caller had not heard to the end | A yes counts only if the read-back reached its question. The read-back is also much shorter |
+| Voice, call 4: long scripted greeting that ignored a one-word "hello" | One short line, and one word now stops the agent |
+| Voice, call 4: chatted back to someone else in the room | Says it missed that and asks its question again |
 | Voice, call 3: announced every language change, even after a misheard phrase | The announcement is gone. The agent just answers in the caller's language |
 
 ## Voice calls
-- First two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**. The third (0c54a5bb) was 2.7 minutes and 24.9 cents.
+- First two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**. The third was 2.7 minutes and 24.9 cents, the fourth 3.5 minutes and 48.3 cents. All four: 135.8 cents for 12.6 minutes, or **10.8 cents a minute**.
 - Model reply: median 1.2 s, worst 2.2 s, over 39 replies. About 1.5 s from the caller's words being recognised to the reply being sent to the voice.
-- Call 3 confirmed the policy number is now spelled out in the read-back. Everything changed after call 3 was checked in chat only.
+- Call 3 confirmed the policy number is now spelled out in the read-back. Call 4 confirmed the language fix. Everything changed after call 4 was checked in chat only.
 
 ## Model comparison (model reply time only, not full voice delay)
 | Model | Typical reply | Slowest seen | Cost of the same kind of 7-message chat |
