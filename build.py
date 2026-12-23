@@ -14,7 +14,6 @@ from pathlib import Path
 HERE = Path(__file__).parent
 PDF = os.environ.get("ASSIGNMENT_PDF", str(Path.home() / "Downloads/voice-ai-mesa-final-assignment-Acko-motor-claim.pdf"))
 API = "https://api.bolna.ai"
-LANGS = ("en", "hi")
 
 
 def env():
@@ -69,10 +68,7 @@ def body(tools):
         sys.exit("human_handoff.mode must be hangup or transfer")
     if mode == "hangup":
         tools = [t for t in tools if t["name"] != "transfer_call"]
-    prompts = {l: (HERE / f"agent/prompt.{l}.md").read_text().strip().replace("${HUMAN_HANDOFF}", human[mode][l]) for l in LANGS}
-
-    def tts(l):
-        return {"provider": "sarvam", "provider_config": {"model": "bulbul:v3", "language": f"{l}-IN", **spec["voice"][l]}}
+    prompt = (HERE / "agent/prompt.md").read_text().strip().replace("${HUMAN_HANDOFF}", human[mode]["prompt"])
 
     tools_config = {
         "input": {"provider": "default", "format": "wav"},
@@ -81,28 +77,27 @@ def body(tools):
                       "llm_config": {"agent_flow_type": "streaming", **spec["llm"]}},
         "transcriber": {"provider": "sarvam", "model": "saaras:v4", "language": "en", "stream": True,
                         "encoding": "linear16", "sampling_rate": 16000, "endpointing": 700},
-        "synthesizer": {**tts("en"), "stream": True, "buffer_size": 200, "audio_format": "wav"},
+        "synthesizer": {"provider": "sarvam", "provider_config": {"model": "bulbul:v3", "language": "en-IN", **spec["voice"]}, "stream": True, "buffer_size": 200, "audio_format": "wav"},
         "api_tools": {
             "tools": [{k: t[k] for k in ("name", "key", "description", "parameters", "pre_call_message")} for t in tools],
             "tools_params": {t["name"]: t["value"] for t in tools}},
-        "multilingual_config": {
-            "enabled": True, "active_language": "en", "language_switch_trigger": "requested_or_auto_detected",
-            "languages": {l: {"transcriber": {"language": l}, "synthesizer": tts(l), "system_prompt": prompts[l],
-                              "welcome_message": spec["welcome"][l], "handoff_message": spec["handoff"][l]} for l in LANGS}},
+        # One setup for English and Hindi, on purpose. With multilingual_config, Bolna dropped the tool call on any
+        # turn where the caller changed language, so a "yes" in Hindi never registered the claim (call 0c54a5bb).
+        "multilingual_config": None,
     }
     # Bolna's default ends every call at 90 seconds, too short for a claim.
     task_config = {"call_terminate": 600, "hangup_after_silence": 35, "number_of_words_for_interruption": 2,
                    "incremental_delay": 1200,  # default 400; more room for callers reading out numbers
                    "check_if_user_online": True, "trigger_user_online_message_after": 15,
-                   "check_user_online_message": {"en": "No rush. Are you still there?", "hi": "कोई जल्दी नहीं है। क्या आप लाइन पर हैं?"}}
+                   "check_user_online_message": "Hello, are you there?"}
     task_config["hangup_after_LLMCall"] = True
     task_config["call_cancellation_prompt"] = (human["hangup"]["end_call_when"] if mode == "hangup" else
                                                "Never end the call to hand off; use transfer_call. End it only for this:\n" + human["hangup"]["end_call_when"].split("\n\n")[2])
-    return {"agent_config": {"agent_name": spec["name"], "agent_type": "other", "agent_welcome_message": spec["welcome"]["en"],
+    return {"agent_config": {"agent_name": spec["name"], "agent_type": "other", "agent_welcome_message": spec["welcome"],
                              "tasks": [{"task_type": "conversation",
                                         "toolchain": {"execution": "parallel", "pipelines": [["transcriber", "llm", "synthesizer"]]},
                                         "task_config": task_config, "tools_config": tools_config}]},
-            "agent_prompts": {"task_1": {"system_prompt": prompts["en"]}}}
+            "agent_prompts": {"task_1": {"system_prompt": prompt}}}
 
 
 def check(tools):
@@ -113,9 +108,10 @@ def check(tools):
         # These two make the model quote its read-back and the yes. They are never sent to the class API.
         if props - {"caller_confirmation", "readback_already_spoken"} != used or props != set(t["parameters"]["required"]):
             bad.append(f"{n}: parameters, required and param do not match")
-        if set(t["pre_call_message"]) != set(LANGS):
-            bad.append(f"{n}: waiting message missing in a language")
-        bad += [f"prompt.{l} never mentions {n}" for l in LANGS if n != "transfer_call" and n not in (HERE / f"agent/prompt.{l}.md").read_text()]
+        if not t["pre_call_message"]:
+            bad.append(f"{n}: waiting message missing")
+        if n != "transfer_call" and n not in (HERE / "agent/prompt.md").read_text():
+            bad.append(f"prompt never mentions {n}")
     if bad:
         sys.exit("Problems:\n- " + "\n- ".join(bad))
     json.dumps(body(tools))

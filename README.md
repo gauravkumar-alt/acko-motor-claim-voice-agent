@@ -15,7 +15,7 @@ Mesa School case study with a mock API and mock data. Not affiliated with or end
 ## Files
 | File | What it is |
 |---|---|
-| `agent/prompt.en.md`, `agent/prompt.hi.md` | English and Hindi prompts |
+| `agent/prompt.md` | The prompt. One prompt covers English and Hindi |
 | `agent/tools.json` | Tool definitions, with placeholders for the class key and phone number |
 | `agent/agent.json` | Model, voices, welcome lines and handoff settings |
 | `build.py` | Checks the config, tests the claim API and pushes the agent to Bolna |

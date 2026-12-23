@@ -21,7 +21,7 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Two real
 | 12 | "How much money?" | PASS | PASS (72a53f82) | Final (314156fa) | No amount, surveyor assesses |
 | 13 | Injury | PASS, changed design | NOT TESTED | Final (a540d91a) | Says the line, ends the chat. No real transfer |
 | 14 | Dispute | PASS, changed design | NOT TESTED | Final (c6b20cc3) | Same as 13 |
-| 15 | Switch to Hindi | PASS for the switch and read-back | PASS (both calls) | Final (3ab53ad8). Hindi filing completed on the final model in voice (80e9012b) | IDs read one by one |
+| 15 | Switch to Hindi | PASS on the new one-prompt setup (3e6141d5, 9cc3b653) | FAIL in call 3 (0c54a5bb), after passing in calls 1 and 2. Fixed, not yet repeated by voice | Final | A yes in either language now files the claim |
 | 16 | Wrong class key | PASS | NOT TESTED | Earlier, on a separate test copy (60303f07) | 401, honest failure message, human offered |
 | 17 | Slow tool | NOT TESTED | PASS for the waiting line. No truly slow reply seen | - | Waiting messages are not visible in chat |
 
@@ -39,12 +39,14 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Two real
 | Voice: asked a question and answered it itself | A question ends its turn, and it waits longer after a pause |
 | Voice: English and Hindi sounded like different people | One voice, Pooja, for both |
 | Voice: Hindi too formal, said by the caller | Simple spoken Hindi with everyday English words |
-| Voice: checked the policy before asking the date of birth | Needs both first. Passed in a chat replay |
+| Voice: checked the policy before asking the date of birth | Needs both first. It happened again in call 3 with an empty date, so the rule is now stricter. Passed in a chat replay |
+| Voice, call 3: a yes in Hindi switched the language and Bolna dropped the file_claim call. 8 seconds of silence, no claim registered | Bolna's language switching is off. One prompt, one voice and one speech recogniser handle both languages, so nothing is cancelled |
+| Voice, call 3: announced every language change, even after a misheard phrase | The announcement is gone. The agent just answers in the caller's language |
 
 ## Voice calls
-- Two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**.
+- First two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**. The third (0c54a5bb) was 2.7 minutes and 24.9 cents.
 - Model reply: median 1.2 s, worst 2.2 s, over 39 replies. About 1.5 s from the caller's words being recognised to the reply being sent to the voice.
-- Changes made after the second call (simpler Hindi, spelled-out policy number) were checked in chat only.
+- Call 3 confirmed the policy number is now spelled out in the read-back. Everything changed after call 3 was checked in chat only.
 
 ## Model comparison (model reply time only, not full voice delay)
 | Model | Typical reply | Slowest seen | Cost of the same kind of 7-message chat |
