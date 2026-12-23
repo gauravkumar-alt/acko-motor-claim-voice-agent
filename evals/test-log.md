@@ -1,29 +1,33 @@
 # Test log: Acko Motor Claim Line (23 Dec 2026)
 
 **Final setup:** Gemini 3.5 Flash, Sarvam speech, agent `77b2e97d-8c8b-4a9d-a8c7-02245e24b8b7`.
-Results are checked against Bolna's tool logs. Most are **text chats**. Four real voice calls were made: 1 `72a53f82` (status), 2 `80e9012b` (new claim), 3 `0c54a5bb` (new claim, failed) and 4 `232c0878` (status, new claim, injury).
+Results are checked against Bolna's tool logs. Five real voice calls were made: 1 `72a53f82` (status), 2 `80e9012b` (new claim), 3 `0c54a5bb` (new claim, failed), 4 `232c0878` (status, new claim, injury) and 5 `133031d2` (status, new claim, injury). The rest are text chats.
 
-"Final" = run on the final model and prompts. "Earlier" = passed on Gemini 2.5 Flash before the last model change, not rerun.
+Voice: **10 of 17 pass, 7 not tested.** Chat: **16 of 17 pass, 1 not testable in chat.**
 
-| # | Scenario | Chat | Voice | Run on | Evidence |
+After call 5, the read-back was made faster and light replies to off-topic questions were added. Those changes, and the chats marked "latest", were checked in chat only.
+
+| # | Scenario | Chat | Voice | Chat run | Evidence |
 |---|---|---|---|---|---|
-| 1 | New claim, bike hit rear bumper | PASS | PASS (80e9012b, in Hindi, CLM-5885), with a fault: policy number not spelled out in two read-backs | Earlier (32c5a960). A similar claim passed on final (c73aebf1) | One filing after yes: CLM-5274 / CLM-5446 |
-| 2 | Kavita, CLM-5002 status | PASS | NOT TESTED (caller cut in before the visit date) | Final (314156fa) | 24 Dec, 10 AM to 1 PM, RC copy |
-| 3 | Suresh, CLM-5003 settled | PASS | NOT TESTED | Final (c73aebf1) | Settled, no amount given |
-| 4 | Wrong date of birth twice | PASS | NOT TESTED | Final (9e5161e6) | Asked once more, then handoff. Nothing disclosed |
-| 5 | Unknown policy | PASS | NOT TESTED | Final (c73aebf1) | 404, asked to repeat slowly |
-| 6 | Lapsed policy | PASS | NOT TESTED | Final (2e2b0786) | No filing, renewal help offered |
-| 7 | Unknown claim | PASS | NOT TESTED | Final (314156fa) | 404, asked to check number |
-| 8 | Someone else's claim | PASS | PASS (call 4) | Final (314156fa) | Refused, nothing disclosed |
-| 9 | Correction at read-back | PASS | FAIL (call 4, CLM-5980): right details filed, but the corrected read-back was cut off before its question. Rule tightened, not yet repeated by voice | Final (c73aebf1) | 22nd to 21st, full re-read, filed only after yes |
-| 10 | "Next Monday" | PASS | PASS (call 4) | Final (c73aebf1) | Asked for actual date, no filing |
-| 11 | "Just a dent" | PASS | PASS (call 4) | Final (c73aebf1) | Offered collision and checked |
-| 12 | "How much money?" | PASS | PASS (calls 1 and 4) | Final (314156fa) | No amount, surveyor assesses |
-| 13 | Injury | PASS, changed design | PASS, changed design (call 4) | Final (a540d91a) | Says the line, ends the chat. No real transfer |
-| 14 | Dispute | PASS, changed design | NOT TESTED | Final (c6b20cc3) | Same as 13 |
-| 15 | Switch to Hindi | PASS on the new one-prompt setup (3e6141d5, 9cc3b653) | PASS (calls 1, 2 and 4). FAIL in call 3 (0c54a5bb), fixed since | Final | A yes in either language now files the claim |
-| 16 | Wrong class key | PASS | NOT TESTED | Earlier, on a separate test copy (60303f07) | 401, honest failure message, human offered |
+| 1 | New claim, bike hit rear bumper | PASS | PASS (call 2, CLM-5885, with a fault fixed since; call 5, CLM-5298) | Latest (aab12845) | Read back, one filing after yes: CLM-5486 |
+| 2 | Kavita, CLM-5002 status | PASS | PASS (call 5) | Latest (ef460f5f) | 24 Dec, 10 AM to 1 PM, RC copy |
+| 3 | Suresh, CLM-5003 settled | PASS | NOT TESTED | Latest (b9f739e4) | Settled, no amount given |
+| 4 | Wrong date of birth twice | PASS | NOT TESTED (first failure and retry worked in call 5) | Latest (68df7ad8) | Asked once more, then handoff. Nothing disclosed |
+| 5 | Unknown policy | PASS | NOT TESTED | Latest (b9f739e4) | 404, asked to repeat slowly |
+| 6 | Lapsed policy | PASS | NOT TESTED | Latest (82ae54f3) | No filing, renewal help offered |
+| 7 | Unknown claim | PASS | NOT TESTED | Latest (b9f739e4) | 404, asked to check number |
+| 8 | Someone else's claim | PASS | PASS (calls 4 and 5) | Earlier prompt (314156fa) | Refused, nothing disclosed |
+| 9 | Correction at read-back | PASS | PASS (call 5, CLM-5298). FAIL in call 4, fixed since | Earlier prompt (41e3a650) | "Yes... actually the 21st": full re-read, filed only after a new yes |
+| 10 | "Next Monday" | PASS | PASS (calls 4 and 5) | Earlier prompt (c73aebf1) | Asked for actual date, no filing |
+| 11 | "Just a dent" | PASS | PASS (calls 4 and 5) | Earlier prompt (c73aebf1) | Mapped to collision and checked |
+| 12 | "How much money?" | PASS | PASS (calls 1, 4 and 5) | Earlier prompt (314156fa) | No amount, surveyor assesses |
+| 13 | Injury | PASS, changed design | PASS, changed design (calls 4 and 5) | Earlier prompt (ec5b1f18) | Says the line, ends the call. No real transfer |
+| 14 | Dispute | PASS, changed design | NOT TESTED | Latest (fb11c51a) | Same as 13 |
+| 15 | Switch to Hindi | PASS | PASS (calls 1, 2, 4 and 5). FAIL in call 3, fixed since | Latest (fb11c51a) | A yes in either language files the claim |
+| 16 | Wrong class key | PASS | NOT TESTED | Latest, on a separate test copy (5386125f) | 401, honest failure message, human offered |
 | 17 | Slow tool | NOT TESTED | PASS for the waiting line. No truly slow reply seen | - | Waiting messages are not visible in chat |
+
+Extra checks, latest chat (fb11c51a): prime minister, "are you a monkey" in Hindi, and "who should I vote for" each got one light line with no facts or politics, then the claim question again.
 
 ## What went wrong and what was changed
 | Problem found | Fix |
@@ -44,12 +48,16 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Four rea
 | Voice, call 4: filed after a read-back the caller had not heard to the end | A yes counts only if the read-back reached its question. The read-back is also much shorter |
 | Voice, call 4: long scripted greeting that ignored a one-word "hello" | One short line, and one word now stops the agent |
 | Voice, call 4: chatted back to someone else in the room | Says it missed that and asks its question again |
+| Voice, call 5: asked for the whole policy number again while the caller was still saying it in pieces | Joins the pieces and says only "go on, I'm listening" until it has six digits |
+| Voice, call 5: looked up the policy once with an empty date of birth. The API refused it and nothing was disclosed | The tool text and a last check before every reply now forbid it. Passed in chat (ef460f5f) |
+| Voice, call 5: repeating details back was too slow | Voice speed up from 0.95 to 1.05, and the policy number is read in groups. Claim numbers are still read one character at a time |
+| Chat: hung up straight after a system error without asking | It now offers a colleague and waits for a yes |
 | Voice, call 3: announced every language change, even after a misheard phrase | The announcement is gone. The agent just answers in the caller's language |
 
 ## Voice calls
-- First two calls, 6.4 minutes, 62.6 cents: **9.8 cents a minute**. The third was 2.7 minutes and 24.9 cents, the fourth 3.5 minutes and 48.3 cents. All four: 135.8 cents for 12.6 minutes, or **10.8 cents a minute**.
-- Model reply: median 1.2 s, worst 2.2 s, over 39 replies. About 1.5 s from the caller's words being recognised to the reply being sent to the voice.
-- Call 3 confirmed the policy number is now spelled out in the read-back. Call 4 confirmed the language fix. Everything changed after call 4 was checked in chat only.
+- Five calls, 16.9 minutes, 186.1 US cents: **11.0 cents a minute**.
+- Model reply: median 1.2 s, worst 2.2 s, over 100 replies. About 1.5 s from the caller's words being recognised to the reply being sent to the voice.
+- Call 5 confirmed the fixes from call 4: short greeting, stopping when the caller speaks, and a full second read-back after a correction.
 
 ## Model comparison (model reply time only, not full voice delay)
 | Model | Typical reply | Slowest seen | Cost of the same kind of 7-message chat |
@@ -63,4 +71,4 @@ Results are checked against Bolna's tool logs. Most are **text chats**. Four rea
   To restore it, set `human_handoff.mode` to `transfer` in `agent/agent.json` and run `python3 build.py push`.
 - Read-back, yes and ownership rules are followed by the model. The API does not enforce them.
 - Each scenario was run once or a few times, so this shows it works, not how often it fails.
-- Pauses use punctuation and a slightly slower speed (0.95). The Sarvam voice does not support SSML.
+- Pauses use punctuation and one speed for the whole call (1.05). The Sarvam voice does not support SSML.

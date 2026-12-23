@@ -1,7 +1,7 @@
 [
   {
     "name": "verify_policy",
-    "description": "Use this first, as soon as the caller has told you their policy number and date of birth. It verifies the holder and returns the policy status and any open claim. If verified is false, ask for the date of birth again; share nothing before verified is true.",
+    "description": "Use this first, but only when the caller has told you BOTH their policy number and their full date of birth. If they have not said the date of birth yet, do NOT call this: ask for it. It verifies the holder and returns the policy status and any open claim. If verified is false, ask for the date of birth again; share nothing before verified is true.",
     "pre_call_message": "One moment, please.",
     "parameters": {
       "type": "object",
@@ -12,7 +12,7 @@
         },
         "dob": {
           "type": "string",
-          "description": "Holder's date of birth in YYYY-MM-DD format, for example 1987-09-03. Only the date the caller said in this call. If they have not said it, do not call this tool; ask them."
+          "description": "Holder's date of birth, as the caller said it in this call, in YYYY-MM-DD format, for example 1987-09-03. Never empty. If you do not have it, ask the caller instead of calling this tool."
         }
       },
       "required": [
