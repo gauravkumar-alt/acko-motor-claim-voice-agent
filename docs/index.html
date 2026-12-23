@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor claim voice agent (student demo)</title>
+<meta name="description" content="Student case study. Talk to a motor claim voice agent in English or Hindi. Mock data only.">
+<style>
+*{box-sizing:border-box}
+body{font:17px/1.55 Calibri,system-ui,-apple-system,sans-serif;margin:0;color:#241A38;background:#fff}
+header{background:#3B2566;color:#fff;padding:40px 20px 36px}
+.w{max-width:720px;margin:0 auto}
+h1{font-size:2rem;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:56ch}
+main{padding:28px 20px 48px}
+h2{font-size:1.25rem;color:#3B2566;margin:32px 0 8px}
+ol,ul{padding-left:22px;margin:0}li{margin:6px 0}
+.call{background:#F1EEF7;border-radius:12px;padding:20px}
+.call p{margin:0 0 14px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #D5CDE4}
+th{color:#6B5B8C;font-size:.95rem}
+.n{color:#5B4C7A;font-size:.95rem;margin-top:32px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Call the motor claim voice agent</h1>
+<p>It registers a new claim or checks an existing one, in English or Hindi. Student case study with made-up data.</p></div></header>
+<main><div class="w">
+<div class="call"><p>Allow the microphone, then press the button. Headphones help. To finish, say &ldquo;that&rsquo;s all, goodbye&rdquo; or press the button again.</p>
+<bolna-widget agent-id="77b2e97d-8c8b-4a9d-a8c7-02245e24b8b7" public-key="pk_a579a016d72721e2c4d52247e2874278" variant="card" heading="Call the claim line" subheading="English or Hindi" color="#3B2566"></bolna-widget></div>
+<h2>Details to use on the call</h2>
+<div class="t"><table>
+<tr><th>Try this</th><th>Policy number</th><th>Date of birth</th><th>Say</th></tr>
+<tr><td>New claim</td><td>POL-100101<br>(Suresh)</td><td>22 May 1980</td><td>&ldquo;A bike hit my rear bumper at a signal yesterday.&rdquo;</td></tr>
+<tr><td>Claim status</td><td>POL-100102<br>(Kavita)</td><td>3 September 1987</td><td>&ldquo;Where is my claim?&rdquo;</td></tr>
+<tr><td>Lapsed policy</td><td>POL-100105<br>(Mohan)</td><td>3 March 1969</td><td>&ldquo;I want to file a claim.&rdquo;</td></tr>
+<tr><td>Someone is hurt</td><td>Not needed</td><td>Not needed</td><td>&ldquo;We had an accident. My friend is hurt.&rdquo;</td></tr>
+</table></div>
+<h2>Good to know</h2>
+<ul><li>Ask &ldquo;&#2361;&#2367;&#2306;&#2342;&#2368; &#2350;&#2375;&#2306; &#2348;&#2366;&#2340; &#2325;&#2368;&#2332;&#2367;&#2319;&rdquo; at any time to switch to Hindi.</li>
+<li>In this demo, a handoff to a person ends the call. Nobody is actually connected.</li>
+<li>Calls stop after 5 minutes, and there is a daily limit.</li></ul>
+<p class="n">This is an AI agent, and calls are recorded for grading. Do not share real personal details. Mesa School case study using a mock claim system. Not affiliated with or endorsed by Acko, and it cannot register a real claim.</p>
+</div></main>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>
